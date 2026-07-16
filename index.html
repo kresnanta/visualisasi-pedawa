@@ -162,7 +162,7 @@ footer{text-align:center;padding:1.3rem;font-size:.65rem;letter-spacing:.08em;ba
 <div class="legend-item"><span class="dot" style="background:#888888"></span><span style="color:#888888">Lainnya</span></div>
     <div class="legend-item boundary-legend"><span class="dot"></span><span style="color:#b8960a">Batas Desa Pedawa</span></div>
   </div>
-  <p class="sec-sub" style="margin-top:.6rem;font-style:italic">Tampilan satelit &middot; gunakan panel kanan atas peta untuk beralih ke peta jalan atau topografi</p>
+  <p class="sec-sub" style="margin-top:.6rem;font-style:italic">Tampilan satelit &middot; gunakan panel kanan atas peta untuk mengatur layer (peta jalan, topografi, label, aliran sungai)</p>
 </section>
 
 <div class="section-muted" id="batas">
@@ -174,7 +174,7 @@ footer{text-align:center;padding:1.3rem;font-size:.65rem;letter-spacing:.08em;ba
         </svg>
         Analisis Tumpang Tindih dengan Batas Wilayah
       </div>
-      <p class="sec-sub">Poligon batas didigitasi dari titik-titik koordinat (TK) dalam dokumen Penegasan Batas Wilayah Desa Pedawa, Kecamatan Banjar &mdash; hasil bersifat perkiraan (approksimasi) karena tidak semua segmen batas memiliki koordinat eksplisit</p>
+      <p class="sec-sub">Poligon batas digambar langsung dari titik-titik koordinat (TK) resmi dalam dokumen Penegasan Batas Wilayah Desa Pedawa, Kecamatan Banjar &mdash; setiap simpul poligon adalah titik koordinat yang tercantum di dokumen tersebut. Beberapa ruas batas yang di dokumen aslinya hanya dideskripsikan naratif (mis. "menyusuri sungai" tanpa titik koordinat baru) dihubungkan lurus antar TK terdekat.</p>
     </div>
     <div class="divider"></div>
     <div class="info-card">
@@ -241,26 +241,46 @@ const terrain = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/service
   attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ'
 });
 
+const rivers = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  opacity: 0.55,
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
 L.control.layers({
   'Satelit': satellite,
   'Peta Jalan': streets,
   'Topografi': terrain
 }, {
-  'Label Satelit': satLabels
+  'Label Satelit': satLabels,
+  'Aliran Sungai (ref. OSM)': rivers
 }, { collapsed: false, position: 'topright' }).addTo(map);
 
 const boundaryLatLngs = BOUNDARY.map(b => [b.lat, b.lon]);
 const boundaryLayer = L.polygon(boundaryLatLngs, {
   color:'#ffe500', weight:3.5, dashArray:'8 6', fillColor:'#ffe500', fillOpacity:0.08
 }).addTo(map);
-boundaryLayer.bindTooltip('Batas Administratif Desa Pedawa (perkiraan)', {sticky:true});
+boundaryLayer.bindTooltip('Batas Administratif Desa Pedawa &mdash; didigitasi dari titik koordinat resmi (TK) dokumen Penegasan Batas Wilayah', {sticky:true});
 
-// Titik-titik kontrol (TK) batas desa, ditampilkan sebagai penanda kecil di atas satelit
-BOUNDARY.slice(0, -1).forEach(b => {
-  L.circleMarker([b.lat, b.lon], {
-    radius: 3, color:'#1c1108', weight:1, fillColor:'#ffe500', fillOpacity:1
-  }).bindTooltip('TK ' + b.id, {direction:'top', offset:[0,-4]}).addTo(map);
+// Skala jarak di peta
+L.control.scale({metric:true, imperial:false, position:'bottomleft', maxWidth:150}).addTo(map);
+
+// Watermark tetap di sudut peta (tidak terikat koordinat, tidak ikut pan/zoom)
+const Watermark = L.Control.extend({
+  options: { position: 'bottomright' },
+  onAdd: function() {
+    const div = L.DomUtil.create('div');
+    div.innerHTML = 'Peta: Persebaran Akomodasi Desa Pedawa &middot; Kec. Banjar, Buleleng';
+    div.style.cssText = 'background:rgba(28,17,8,.68);color:#f0e6d2;font-family:var(--font, sans-serif);font-size:10px;font-weight:600;letter-spacing:.02em;padding:3px 8px;border-radius:4px;margin:0 6px 6px 0;pointer-events:none;white-space:nowrap';
+    return div;
+  }
 });
+map.addControl(new Watermark());
+
+// Big diagonal watermark overlay across the map itself
+const bigWatermark = L.DomUtil.create('div', '', map.getContainer());
+bigWatermark.innerHTML = 'DESA PEDAWA';
+bigWatermark.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-28deg);font-family:var(--font, sans-serif);font-size:clamp(28px,6vw,52px);font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.16);pointer-events:none;z-index:399;text-shadow:0 1px 2px rgba(0,0,0,.15);white-space:nowrap';
 
 map.fitBounds(boundaryLayer.getBounds().pad(1.4));
 
