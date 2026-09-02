@@ -59,7 +59,21 @@ section{padding:3rem 1.5rem;max-width:1100px;margin:0 auto}
 .sec-sub{font-size:.8rem;color:#7a6a58;font-weight:500}
 .divider{height:2px;background:linear-gradient(to right,var(--gold2),transparent);margin-bottom:1.5rem;border-radius:1px}
 
-#map{height:560px;border-radius:10px;border:2px solid #ddd6c8;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+#map,#waterMap,#overlapMap{height:560px;border-radius:10px;border:2px solid #ddd6c8;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+#overlapMap{background:#fff}
+
+.overlap-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+.overlap-card{background:#fff;border-radius:10px;border:2px solid #ddd6c8;box-shadow:0 4px 20px rgba(0,0,0,.08);padding:1.1rem 1.3rem;border-top:4px solid var(--gold2)}
+.overlap-card .oc-name{font-size:.95rem;font-weight:800;color:#1c1108;margin-bottom:.15rem}
+.overlap-card .oc-cat{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin-bottom:.7rem}
+.overlap-card .oc-near{display:flex;align-items:baseline;gap:.4rem;background:var(--muted);border-radius:8px;padding:.55rem .7rem;margin-bottom:.55rem}
+.overlap-card .oc-near .oc-dist{font-size:1.25rem;font-weight:800;color:#1c1108}
+.overlap-card .oc-near .oc-unit{font-size:.68rem;color:#7a6a58;font-weight:700}
+.overlap-card .oc-near .oc-wname{font-size:.72rem;color:#4a3a28;font-weight:600;margin-top:.1rem}
+.overlap-card ol{margin:0;padding-left:1.1rem}
+.overlap-card ol li{font-size:.74rem;color:#4a3a28;margin-bottom:.28rem;font-weight:500}
+.overlap-card ol li b{color:#1c1108}
+.overlap-card .oc-sub{font-size:.68rem;color:#8a7a68;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:.7rem 0 .35rem}
 
 .filter-bar{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
 .filter-btn{
@@ -101,6 +115,8 @@ section{padding:3rem 1.5rem;max-width:1100px;margin:0 auto}
 .bar-fill{height:100%;border-radius:6px}
 .bar-row .val{width:34px;text-align:right;color:#8a7a68;font-weight:700}
 
+.dist-label{background:rgba(28,17,8,.85)!important;border:none!important;color:#fff!important;font-size:.62rem!important;font-weight:700!important;padding:1px 5px!important;border-radius:4px!important;box-shadow:none!important}
+.dist-label::before{display:none!important}
 footer{text-align:center;padding:1.3rem;font-size:.65rem;letter-spacing:.08em;background:#1c1108;color:#5a4a34;font-weight:500;text-transform:uppercase}
 </style>
 </head>
@@ -109,7 +125,9 @@ footer{text-align:center;padding:1.3rem;font-size:.65rem;letter-spacing:.08em;ba
 <nav>
   <div class="nav-title">Akomodasi Pedawa</div>
   <div class="nav-links">
-    <a href="#peta">Peta</a>
+    <a href="#peta">Peta Akomodasi</a>
+    <a href="#sumber-air">Peta Sumber Air</a>
+    <a href="#tumpang-tindih-air">Jarak Air-Akomodasi</a>
     <a href="#batas">Analisis Batas Desa</a>
     <a href="#kategori">Kategori</a>
   </div>
@@ -127,6 +145,7 @@ footer{text-align:center;padding:1.3rem;font-size:.65rem;letter-spacing:.08em;ba
   <div class="stat"><span class="stat-num">113</span><span class="stat-label">Di Luar Batas Pedawa</span></div>
   <div class="stat"><span class="stat-num">67</span><span class="stat-label">Hotel</span></div>
   <div class="stat"><span class="stat-num">15</span><span class="stat-label">Villa</span></div>
+  <div class="stat"><span class="stat-num">79</span><span class="stat-label">Titik Sumber Air</span></div>
 </div>
 
 <section id="peta">
@@ -164,6 +183,55 @@ footer{text-align:center;padding:1.3rem;font-size:.65rem;letter-spacing:.08em;ba
   </div>
   <p class="sec-sub" style="margin-top:.6rem;font-style:italic">Tampilan satelit &middot; gunakan panel kanan atas peta untuk mengatur layer (peta jalan, topografi, label, aliran sungai)</p>
 </section>
+
+<section id="sumber-air">
+  <div class="sec-header">
+    <div class="sec-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2.69s5 5.5 5 9.7a5 5 0 0 1-10 0c0-4.2 5-9.7 5-9.7z"/>
+      </svg>
+      Peta Titik Sumber Air Desa Adat Pedawa
+    </div>
+    <p class="sec-sub">79 titik mata air (kayuan, semer, klebutan) hasil pemetaan partisipatif di wilayah Desa Adat Pedawa &middot; klik titik untuk nama &amp; koordinat</p>
+  </div>
+  <div class="divider"></div>
+
+  <div id="waterMap"></div>
+
+  <div class="map-legend">
+    <div class="legend-item"><span class="dot" style="background:#0e86c9"></span><span style="color:#0e86c9">Titik Sumber Air</span></div>
+    <div class="legend-item boundary-legend"><span class="dot"></span><span style="color:#b8960a">Batas Desa Pedawa</span></div>
+  </div>
+  <p class="sec-sub" style="margin-top:.8rem;font-style:italic">Sumber: pemetaan mata air di Desa Adat Pedawa yang dilakukan Yayasan Wisnu dengan dukungan Tenure Facility.</p>
+</section>
+
+<div class="section-muted" id="tumpang-tindih-air">
+  <div class="inner">
+    <div class="sec-header">
+      <div class="sec-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+        </svg>
+        Tumpang Tindih Jarak: Sumber Air Terdekat &amp; 3 Akomodasi di Pedawa
+      </div>
+      <p class="sec-sub">Analisis kedekatan spasial (jarak garis lurus) antara 3 akomodasi yang berada di dalam batas Desa Pedawa dengan titik sumber air terdekat dari 79 titik hasil pemetaan.</p>
+    </div>
+    <div class="divider"></div>
+
+    <div id="overlapMap"></div>
+
+    <div class="map-legend">
+      <div class="legend-item"><span class="dot" style="background:#1a6fa8"></span><span style="color:#1a6fa8">Umah Lusa (Hotel)</span></div>
+      <div class="legend-item"><span class="dot" style="background:#b52b2b"></span><span style="color:#b52b2b">Garden Terrace Bali (Homestay)</span></div>
+      <div class="legend-item"><span class="dot" style="background:#7b35a8"></span><span style="color:#7b35a8">Harsa Eco Luxury Camp (Camping)</span></div>
+      <div class="legend-item"><span class="dot" style="background:#0e86c9"></span><span style="color:#0e86c9">Titik Sumber Air</span></div>
+    </div>
+
+    <div class="overlap-cards" id="overlapCards" style="margin-top:1.4rem"></div>
+
+    <p class="sec-sub" style="margin-top:1rem;font-style:italic">Sumber data sumber air: pemetaan mata air di Desa Adat Pedawa yang dilakukan Yayasan Wisnu dengan dukungan Tenure Facility.</p>
+  </div>
+</div>
 
 <div class="section-muted" id="batas">
   <div class="inner">
@@ -206,7 +274,7 @@ footer{text-align:center;padding:1.3rem;font-size:.65rem;letter-spacing:.08em;ba
   </div>
 </section>
 
-<footer>Data akomodasi: scraping Google Maps &middot; Batas desa: Penegasan Batas Wilayah Desa Pedawa, Kec. Banjar, Kab. Buleleng &middot; Dibuat untuk analisis distribusi pariwisata</footer>
+<footer>Data akomodasi: scraping Google Maps &middot; Batas desa: Penegasan Batas Wilayah Desa Pedawa, Kec. Banjar, Kab. Buleleng &middot; Data sumber air: pemetaan mata air di Desa Adat Pedawa oleh Yayasan Wisnu, didukung Tenure Facility &middot; Dibuat untuk analisis distribusi pariwisata</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script>
@@ -346,6 +414,129 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
     }
   });
 })();
+</script>
+
+
+<script>
+const WATER_POINTS = [{"no": 1, "name": "Kayuan Bunglun", "lat": -8.240506, "lon": 115.004678}, {"no": 2, "name": "Kayuan Mundeh", "lat": -8.240083, "lon": 115.005233}, {"no": 3, "name": "Kayuan/Semer Paek", "lat": -8.2423, "lon": 115.005558}, {"no": 4, "name": "Semer Pan Sutika", "lat": -8.237778, "lon": 115.008703}, {"no": 5, "name": "Kayuan Book", "lat": -8.234231, "lon": 115.013283}, {"no": 6, "name": "Kayuan Yeh Dati", "lat": -8.246514, "lon": 115.013608}, {"no": 7, "name": "Kayuan Golong Asah", "lat": -8.244483, "lon": 115.013758}, {"no": 8, "name": "Kayuan Cempaka Putih", "lat": -8.2433, "lon": 115.014119}, {"no": 9, "name": "Semer Dadong Daa", "lat": -8.245839, "lon": 115.015678}, {"no": 10, "name": "Kayuan Mumbul", "lat": -8.235325, "lon": 115.017544}, {"no": 11, "name": "Kayuan Semer", "lat": -8.232042, "lon": 115.019022}, {"no": 12, "name": "Kayuan La (Mawes)", "lat": -8.233531, "lon": 115.020167}, {"no": 13, "name": "Semer Ampelan Kuali", "lat": -8.236903, "lon": 115.020339}, {"no": 14, "name": "Klebutan Kayehan La", "lat": -8.233542, "lon": 115.020383}, {"no": 15, "name": "Pesiraman", "lat": -8.250078, "lon": 115.020711}, {"no": 16, "name": "Kayuan Semer Samuan", "lat": -8.237511, "lon": 115.020881}, {"no": 17, "name": "Klebutan Dingin", "lat": -8.250486, "lon": 115.021097}, {"no": 18, "name": "Kayuan Semer", "lat": -8.230211, "lon": 115.023222}, {"no": 19, "name": "Kayuan Golong Pan Ariasa", "lat": -8.239722, "lon": 115.023783}, {"no": 20, "name": "Kayuan (K.Tek)", "lat": -8.233453, "lon": 115.024494}, {"no": 21, "name": "Kayuan Pegat", "lat": -8.237622, "lon": 115.024703}, {"no": 22, "name": "Kayuan Penyuungan", "lat": -8.242361, "lon": 115.024978}, {"no": 23, "name": "Kayuan Teep", "lat": -8.238356, "lon": 115.025169}, {"no": 24, "name": "Kayuan Tlaga", "lat": -8.238783, "lon": 115.025894}, {"no": 25, "name": "Kayuan Yeh Embung", "lat": -8.229631, "lon": 115.026258}, {"no": 26, "name": "Kayuan Paek", "lat": -8.242836, "lon": 115.026372}, {"no": 27, "name": "Kayuan Desa", "lat": -8.2355, "lon": 115.027025}, {"no": 28, "name": "Kayuan Tibu Salah", "lat": -8.247544, "lon": 115.027692}, {"no": 29, "name": "Kayuan Mayung", "lat": -8.224344, "lon": 115.028667}, {"no": 30, "name": "Kayuan Kentel", "lat": -8.228133, "lon": 115.02935}, {"no": 31, "name": "Klebutan Kotok", "lat": -8.247397, "lon": 115.029281}, {"no": 32, "name": "Kayuan Sabih", "lat": -8.241269, "lon": 115.029511}, {"no": 33, "name": "Kayuan Kurung", "lat": -8.234314, "lon": 115.030228}, {"no": 34, "name": "Kayuan Selunding", "lat": -8.236842, "lon": 115.031083}, {"no": 35, "name": "Klebutan Desa/Tukad Basang Katung", "lat": -8.246983, "lon": 115.031125}, {"no": 36, "name": "Kayuan Sudima", "lat": -8.232425, "lon": 115.032178}, {"no": 37, "name": "Kayuan Muncus", "lat": -8.237261, "lon": 115.032275}, {"no": 38, "name": "Klebutan Basang Katung 1", "lat": -8.246944, "lon": 115.032422}, {"no": 39, "name": "Kayuan Jeringo", "lat": -8.229075, "lon": 115.035567}, {"no": 40, "name": "Kayuan Juuk", "lat": -8.234525, "lon": 115.036086}, {"no": 41, "name": "Kayuan Gelunggang", "lat": -8.237136, "lon": 115.036083}, {"no": 42, "name": "Kayuan Pacuk", "lat": -8.232386, "lon": 115.036575}, {"no": 43, "name": "Semer Kayoan Base", "lat": -8.226083, "lon": 115.039942}, {"no": 44, "name": "Kayuan Base", "lat": -8.226206, "lon": 115.040208}, {"no": 45, "name": "Kayuan Ico", "lat": -8.234272, "lon": 115.040614}, {"no": 46, "name": "Kayuan Jungut", "lat": -8.225028, "lon": 115.041517}, {"no": 47, "name": "Kayuan Rampung", "lat": -8.235508, "lon": 115.041753}, {"no": 48, "name": "Kayuan Insiman (Kojong)", "lat": -8.233933, "lon": 115.043186}, {"no": 49, "name": "Kayuan Jungut", "lat": -8.228953, "lon": 115.043419}, {"no": 50, "name": "Kayuan Golong Sare", "lat": -8.236794, "lon": 115.043844}, {"no": 51, "name": "Kayuan Ngurah Jungut (Kota)", "lat": -8.229825, "lon": 115.04395}, {"no": 52, "name": "Kayuan Angkabase", "lat": -8.232711, "lon": 115.044936}, {"no": 53, "name": "Kayuan Lambo", "lat": -8.238517, "lon": 115.045142}, {"no": 54, "name": "Kayuan Jentik", "lat": -8.237814, "lon": 115.045722}, {"no": 55, "name": "Kayuan Kaki Jero", "lat": -8.226567, "lon": 115.0466}, {"no": 56, "name": "Semer Lebalinggah", "lat": -8.237344, "lon": 115.046978}, {"no": 57, "name": "Kayuan Apit Munduk Men Kino", "lat": -8.237389, "lon": 115.047675}, {"no": 58, "name": "Alas Guru Luhur Kayuputih/Kayuan Taulan", "lat": -8.236325, "lon": 115.047947}, {"no": 59, "name": "Kayuan Golong Yeh Klasem", "lat": -8.233261, "lon": 115.047992}, {"no": 60, "name": "Kayuan Golong Apit Munduk", "lat": -8.226778, "lon": 115.049583}, {"no": 61, "name": "Kayuan Apit Munduk", "lat": -8.225017, "lon": 115.049731}, {"no": 62, "name": "Kayuan Golong L.Linggah", "lat": -8.234331, "lon": 115.050789}, {"no": 63, "name": "Kayuan Ida Pedanda", "lat": -8.226022, "lon": 115.052436}, {"no": 64, "name": "Kayuan Putu Suda", "lat": -8.221556, "lon": 115.053014}, {"no": 65, "name": "Kayuan Semod", "lat": -8.218994, "lon": 115.053739}, {"no": 66, "name": "Kayuan Yeh Baas", "lat": -8.216572, "lon": 115.055217}, {"no": 67, "name": "Kayuan Kompyang", "lat": -8.228353, "lon": 115.0557}, {"no": 68, "name": "Kayuan Pama", "lat": -8.234192, "lon": 115.055708}, {"no": 69, "name": "Semer I Srika", "lat": -8.220264, "lon": 115.056292}, {"no": 70, "name": "Semer Samolan", "lat": -8.223297, "lon": 115.058058}, {"no": 71, "name": "Kayuan Kaki Masin", "lat": -8.216683, "lon": 115.058492}, {"no": 72, "name": "Golong Yeh Baas", "lat": -8.224572, "lon": 115.060347}, {"no": 73, "name": "Kayuan Kaki Sial", "lat": -8.221167, "lon": 115.060589}, {"no": 74, "name": "Kayuan Banglon", "lat": -8.226314, "lon": 115.060578}, {"no": 75, "name": "Gragas Yeh", "lat": -8.219039, "lon": 115.062539}, {"no": 76, "name": "Kayuan Pan Wati Narbawa", "lat": -8.227008, "lon": 115.064764}, {"no": 77, "name": "Kayuan Pan Tuya", "lat": -8.228117, "lon": 115.067233}, {"no": 78, "name": "Kayuan Wirata", "lat": -8.234386, "lon": 115.0673}, {"no": 79, "name": "Kayuan Sukajati", "lat": -8.2336, "lon": 115.068939}];
+const ACCOM_OVERLAP = [{"name": "Umah Lusa", "lat": -8.2247744, "lon": 115.0547882, "category": "Hotel", "color": "#1a6fa8", "nearest": [{"no": 63, "name": "Kayuan Ida Pedanda", "lat": -8.226022, "lon": 115.052436, "dist_m": 293.7}, {"no": 70, "name": "Semer Samolan", "lat": -8.223297, "lon": 115.058058, "dist_m": 395.6}, {"no": 64, "name": "Kayuan Putu Suda", "lat": -8.221556, "lon": 115.053014, "dist_m": 407.7}], "nearest_all_dist": [293.7, 395.6, 407.7, 410.4, 528.1, 557.2, 612.2, 614.6, 653.0, 659.8, 753.9, 913.3, 922.9, 987.7, 1052.1, 1065.0, 1125.6, 1150.2, 1204.1, 1318.4, 1334.7, 1398.0, 1419.1, 1460.8, 1488.8, 1606.3, 1612.4, 1633.2, 1640.3, 1640.8, 1743.0, 1760.1, 1799.1, 1840.7, 1860.6, 1866.1, 1883.7, 2168.7, 2175.7, 2326.3, 2475.2, 2629.7, 2824.3, 2840.1, 2875.1, 2903.5, 2933.6, 3185.9, 3279.9, 3332.0, 3470.7, 3483.6, 3526.1, 3540.8, 3588.8, 3592.4, 3605.9, 3716.5, 3769.2, 3795.4, 3819.2, 3909.8, 3911.8, 3932.5, 3991.2, 4018.2, 4023.9, 4263.3, 4681.9, 4687.1, 4688.3, 4900.1, 4926.9, 5019.0, 5136.2, 5273.7, 5713.0, 5757.6, 5785.4]}, {"name": "Garden Terrace Bali", "lat": -8.2310867, "lon": 115.0634966, "category": "Homestay/Penginapan", "color": "#b52b2b", "nearest": [{"no": 76, "name": "Kayuan Pan Wati Narbawa", "lat": -8.227008, "lon": 115.064764, "dist_m": 474.5}, {"no": 77, "name": "Kayuan Pan Tuya", "lat": -8.228117, "lon": 115.067233, "dist_m": 527.4}, {"no": 78, "name": "Kayuan Wirata", "lat": -8.234386, "lon": 115.0673, "dist_m": 556.6}], "nearest_all_dist": [474.5, 527.4, 556.6, 620.3, 660.9, 803.1, 910.3, 924.1, 1052.8, 1148.5, 1341.2, 1343.8, 1441.1, 1444.2, 1566.5, 1604.4, 1658.5, 1693.7, 1720.8, 1723.3, 1807.6, 1853.4, 1876.9, 1926.2, 1946.5, 2050.5, 2094.2, 2155.7, 2182.3, 2222.2, 2253.9, 2257.5, 2442.8, 2510.9, 2543.0, 2619.7, 2651.2, 2966.2, 3040.6, 3081.8, 3090.9, 3449.8, 3503.8, 3624.0, 3678.7, 3772.2, 3847.5, 3905.7, 3907.7, 3976.8, 4043.5, 4101.3, 4179.3, 4225.7, 4289.3, 4294.6, 4300.3, 4330.6, 4344.4, 4420.4, 4433.3, 4474.7, 4743.9, 4752.5, 4776.1, 4793.3, 4895.6, 5078.9, 5140.4, 5160.3, 5512.1, 5537.0, 5601.0, 5672.7, 5751.9, 6075.7, 6489.4, 6496.8, 6557.1]}, {"name": "Harsa Eco Luxury Camp", "lat": -8.2327325, "lon": 115.067103, "category": "Camping/Glamping", "color": "#7b35a8", "nearest": [{"no": 78, "name": "Kayuan Wirata", "lat": -8.234386, "lon": 115.0673, "dist_m": 185.1}, {"no": 79, "name": "Kayuan Sukajati", "lat": -8.2336, "lon": 115.068939, "dist_m": 223.9}, {"no": 77, "name": "Kayuan Pan Tuya", "lat": -8.228117, "lon": 115.067233, "dist_m": 513.4}], "nearest_all_dist": [185.1, 223.9, 513.4, 686.6, 1012.4, 1173.1, 1264.5, 1346.1, 1446.2, 1472.3, 1603.4, 1778.2, 1804.1, 1826.9, 1987.1, 2020.6, 2038.6, 2095.5, 2104.0, 2120.6, 2145.6, 2199.8, 2222.6, 2273.3, 2358.2, 2419.8, 2439.5, 2500.9, 2568.4, 2599.2, 2635.4, 2640.1, 2806.8, 2920.1, 2943.2, 3047.5, 3079.2, 3359.8, 3419.2, 3448.6, 3494.3, 3843.6, 3865.7, 3990.2, 4061.9, 4130.8, 4186.1, 4244.4, 4264.6, 4331.5, 4421.3, 4470.2, 4508.2, 4584.6, 4621.0, 4639.2, 4656.9, 4689.8, 4697.6, 4757.8, 4830.2, 4837.2, 5114.3, 5142.3, 5166.0, 5167.2, 5291.8, 5434.1, 5457.5, 5461.5, 5843.8, 5925.2, 5948.0, 6014.1, 6083.2, 6451.3, 6855.9, 6857.6, 6923.9]}];
+
+// ---- PETA SUMBER AIR ----
+const waterMap = L.map('waterMap', {scrollWheelZoom:false}).setView(CENTROID, 13);
+
+const wSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 19, attribution: 'Tiles &copy; Esri &mdash; Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+}).addTo(waterMap);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 19, attribution: 'Labels &copy; Esri'
+}).addTo(waterMap);
+const wStreets = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+});
+L.control.layers({'Satelit': wSat, 'Peta Jalan': wStreets}, {}, {collapsed:true, position:'topright'}).addTo(waterMap);
+
+const waterBoundary = L.polygon(BOUNDARY, {
+  color:'#ffe500', weight:3, dashArray:'8 6', fillColor:'#ffe500', fillOpacity:0.06
+}).addTo(waterMap);
+waterBoundary.bindTooltip('Batas Administratif Desa Pedawa', {sticky:true});
+
+L.control.scale({metric:true, imperial:false, position:'bottomleft', maxWidth:150}).addTo(waterMap);
+waterMap.fitBounds(waterBoundary.getBounds().pad(0.15));
+
+WATER_POINTS.forEach(p => {
+  const m = L.circleMarker([p.lat, p.lon], {
+    radius: 5, color:'#08344a', weight:1, fillColor:'#0e86c9', fillOpacity:0.9
+  }).addTo(waterMap);
+  m.bindPopup(`
+    <div class="popup-inner">
+      <div class="popup-cat" style="color:#0e86c9">Sumber Air &middot; No. ${p.no}</div>
+      <div class="popup-name">${p.name}</div>
+      <div class="popup-dist">${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}</div>
+    </div>
+  `);
+});
+
+// ---- TUMPANG TINDIH JARAK AIR - AKOMODASI ----
+const overlapMap = L.map('overlapMap', {scrollWheelZoom:false}).setView(CENTROID, 14);
+
+const oSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 19, attribution: 'Tiles &copy; Esri &mdash; Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+}).addTo(overlapMap);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 19, attribution: 'Labels &copy; Esri'
+}).addTo(overlapMap);
+
+L.polygon(BOUNDARY, {
+  color:'#ffe500', weight:2.5, dashArray:'8 6', fillColor:'#ffe500', fillOpacity:0.05
+}).addTo(overlapMap).bindTooltip('Batas Administratif Desa Pedawa', {sticky:true});
+
+L.control.scale({metric:true, imperial:false, position:'bottomleft', maxWidth:150}).addTo(overlapMap);
+
+// Semua titik air sebagai konteks (redup)
+WATER_POINTS.forEach(p => {
+  L.circleMarker([p.lat, p.lon], {
+    radius: 3.5, color:'#0e86c9', weight:0.5, fillColor:'#0e86c9', fillOpacity:0.45
+  }).addTo(overlapMap).bindTooltip(p.name, {direction:'top'});
+});
+
+const overlapBoundsPts = [];
+ACCOM_OVERLAP.forEach(a => {
+  overlapBoundsPts.push([a.lat, a.lon]);
+  const am = L.circleMarker([a.lat, a.lon], {
+    radius: 9, color:'#1c1108', weight:2, fillColor:a.color, fillOpacity:0.95
+  }).addTo(overlapMap);
+  am.bindPopup(`
+    <div class="popup-inner">
+      <div class="popup-cat" style="color:${a.color}">${a.category}</div>
+      <div class="popup-name">${a.name}</div>
+      <div class="popup-dist">Sumber air terdekat: ${a.nearest[0].name} &middot; ${a.nearest[0].dist_m} m</div>
+    </div>
+  `);
+
+  a.nearest.forEach((w, idx) => {
+    overlapBoundsPts.push([w.lat, w.lon]);
+    L.circleMarker([w.lat, w.lon], {
+      radius: 6, color:'#08344a', weight:1.5, fillColor:'#0e86c9', fillOpacity:0.95
+    }).addTo(overlapMap).bindPopup(`
+      <div class="popup-inner">
+        <div class="popup-cat" style="color:#0e86c9">Sumber Air &middot; No. ${w.no}</div>
+        <div class="popup-name">${w.name}</div>
+        <div class="popup-dist">${w.dist_m} m dari ${a.name}</div>
+      </div>
+    `);
+    if (idx === 0) {
+      const line = L.polyline([[a.lat, a.lon], [w.lat, w.lon]], {
+        color: a.color, weight: 2.5, dashArray: '5 5', opacity: 0.85
+      }).addTo(overlapMap);
+      line.bindTooltip(`${w.dist_m} m`, {permanent:true, direction:'center', className:'dist-label'});
+    }
+  });
+});
+
+overlapMap.fitBounds(L.latLngBounds(overlapBoundsPts).pad(0.35));
+
+// ---- KARTU RINGKASAN JARAK ----
+const cardsWrap = document.getElementById('overlapCards');
+ACCOM_OVERLAP.forEach(a => {
+  const card = document.createElement('div');
+  card.className = 'overlap-card';
+  card.style.borderTopColor = a.color;
+  card.innerHTML = `
+    <div class="oc-name">${a.name}</div>
+    <div class="oc-cat" style="color:${a.color}">${a.category}</div>
+    <div class="oc-near">
+      <div>
+        <span class="oc-dist">${a.nearest[0].dist_m}</span> <span class="oc-unit">meter</span>
+        <div class="oc-wname">ke titik terdekat: ${a.nearest[0].name} (No. ${a.nearest[0].no})</div>
+      </div>
+    </div>
+    <div class="oc-sub">3 Titik Sumber Air Terdekat</div>
+    <ol>
+      ${a.nearest.map(w => `<li><b>${w.name}</b> &mdash; ${w.dist_m} m</li>`).join('')}
+    </ol>
+  `;
+  cardsWrap.appendChild(card);
+});
 </script>
 
 </body>
